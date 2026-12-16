@@ -1,8 +1,8 @@
 """
-validation/build_el_dataset.py -- CliReRE: entity-linking dataset from the Wikidata links judged in app_sample_review.py.
+scripts/build_el_dataset.py -- CliReRE: entity-linking dataset from the Wikidata links judged in app_sample_review.py.
 
-    python validation/build_el_dataset.py --annotator AP --tag v0 --user-agent "CliReRE-EL/0.1 (you@example.org)"
-    python validation/build_el_dataset.py --annotator AP --tag v0 --max-mentions 20          # smoke
+    python scripts/build_el_dataset.py --annotator AP --tag v0 --user-agent "CliReRE-EL/0.1 (you@example.org)"
+    python scripts/build_el_dataset.py --annotator AP --tag v0 --max-mentions 20          # smoke
 
 Reads (nothing is written back to them)
     <sample>                                   analysis/out/design/sample.jsonl (sentence text, mention offsets)

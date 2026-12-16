@@ -46,26 +46,30 @@ def format_candidate(item: CandidatePair, max_aliases: int = 3) -> str:
 
     return " | ".join(parts)
 
+
 def format_query_short(item: CandidatePair) -> str:
-  # Option B (ablation): anchor on mention + type, avoiding full-sentence noise
-  # when the mention itself is already specific (e.g., "stratospheric aerosol injection").
-  type_part = f" ({item.gliner_type})" if item.gliner_type else ""
-  return f"{item.mention}{type_part}"
+    # Option B (ablation): anchor on mention + type, avoiding full-sentence noise
+    # when the mention itself is already specific (e.g., "stratospheric aerosol injection").
+    type_part = f" ({item.gliner_type})" if item.gliner_type else ""
+    return f"{item.mention}{type_part}"
+
 
 def format_candidate_short(item: CandidatePair) -> str:
-  # Keep label + description; avoid appending raw aliases by default.
-  if item.description:
-    return f"{item.label}: {item.description}"
-  return item.label
+    # Keep label + description; avoid appending raw aliases by default.
+    if item.description:
+        return f"{item.label}: {item.description}"
+    return item.label
+
 
 def context_with_mention_tags(item: CandidatePair) -> str:
     if item.start is None or item.end is None:
         return item.sentence
     return (
-        f"{item.sentence[:item.start]}"
-        f"[M]{item.sentence[item.start:item.end]}[/M]"
-        f"{item.sentence[item.end:]}"
+        f"{item.sentence[: item.start]}"
+        f"[M]{item.sentence[item.start : item.end]}[/M]"
+        f"{item.sentence[item.end :]}"
     )
+
 
 def format_query_cross_encoder(item: CandidatePair) -> str:
     type_part = item.gliner_type or ""
@@ -75,6 +79,7 @@ def format_query_cross_encoder(item: CandidatePair) -> str:
         f"Context: {context_with_mention_tags(item)}"
     )
 
+
 def format_candidate_cross_encoder(item: CandidatePair) -> str:
     aliases = ", ".join(item.aliases[:3]) if item.aliases else ""
     parts = [f"Label: {item.label}"]
@@ -83,6 +88,7 @@ def format_candidate_cross_encoder(item: CandidatePair) -> str:
     if item.description:
         parts.append(f"Description: {item.description}")
     return " | ".join(parts)
+
 
 def score_pairs(
     pairs: list[CandidatePair],
@@ -152,8 +158,8 @@ def score_pairs_cross_encoder(
     scores = []
     with torch.no_grad():
         for start in range(0, len(pairs), batch_size):
-            batch_queries = query_texts[start:start + batch_size]
-            batch_cands = cand_texts[start:start + batch_size]
+            batch_queries = query_texts[start : start + batch_size]
+            batch_cands = cand_texts[start : start + batch_size]
             inputs = tokenizer(
                 batch_queries,
                 batch_cands,
@@ -211,3 +217,22 @@ if __name__ == "__main__":
 
     for row in score_pairs(sample_pairs):
         print(row)
+
+
+def build_candidate_pairs(df):
+    return [
+        CandidatePair(
+            mention_id=row.id,
+            mention=row.mention,
+            gliner_type=row.ner_type,
+            sentence=row.sentence,
+            qid=candidate["qid"],
+            label=candidate["label"] or "",
+            description=candidate["description"],
+            aliases=list(candidate["aliases"] or []),
+            start=row.start,
+            end=row.end,
+        )
+        for row in df.itertuples()
+        for candidate in row.candidates
+    ]

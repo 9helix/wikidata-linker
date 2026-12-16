@@ -4,13 +4,13 @@
 
 | File | What it is |
 |---|---|
-| `el_dataset.jsonl` | **the dataset** (built 6 Nov 2026), one row per mention, format below |
-| `el_example.py` | loader and viewer (Python 3.8+, no dependencies, offline) |
-| `EL_DATASET_USAGE.md` | this manual |
-| `build_el_dataset.py` | the script that built `el_dataset.jsonl` from the three origin files below |
-| `entity_links_AP.jsonl` | origin: the annotator's link records (QID, label, description, status, note), one line per save, last line per mention wins |
-| `judgements_AP.jsonl` | origin: the annotator's relation judgements. Used only to find mentions judged to have a bad NER span |
-| `sample.jsonl` | origin: the validation sample (19 Oct 2026): sentence text, the two entities of each sampled pair, offsets, NER types |
+| `data/el_dataset.jsonl` | **the dataset** (built 6 Nov 2026), one row per mention, format below |
+| `scripts/el_example.py` | loader and viewer (Python 3.8+, no dependencies, offline) |
+| `docs/EL_DATASET_USAGE.md` | this manual |
+| `scripts/build_el_dataset.py` | the script that built `el_dataset.jsonl` from the three origin files below |
+| `data/entity_links_AP.jsonl` | origin: the annotator's link records (QID, label, description, status, note), one line per save, last line per mention wins |
+| `data/judgements_AP.jsonl` | origin: the annotator's relation judgements. Used only to find mentions judged to have a bad NER span |
+| `data/sample.jsonl` | origin: the validation sample (19 Oct 2026): sentence text, the two entities of each sampled pair, offsets, NER types |
 
 You do not need the origin files to use the dataset. They are included so the build can be traced and repeated.
 
@@ -94,11 +94,11 @@ characters, end exclusive, so `sentence[start:end] == mention`.
 ## Using the script
 
 ```bash
-python el_example.py summary el_dataset.jsonl     # counts, gold-in-top-10 rate, MRR, redirects, misses by NER type
-python el_example.py show    el_dataset.jsonl --n 3
-python el_example.py check   el_dataset.jsonl --id "p1:3|0|7"
-python el_example.py check   el_dataset.jsonl --index 12
-python el_example.py check   el_dataset.jsonl --random 3 --status NIL
+python scripts/el_example.py summary data/el_dataset.jsonl     # counts, gold-in-top-10 rate, MRR, redirects, misses by NER type
+python scripts/el_example.py show    data/el_dataset.jsonl --n 3
+python scripts/el_example.py check   data/el_dataset.jsonl --id "p1:3|0|7"
+python scripts/el_example.py check   data/el_dataset.jsonl --index 12
+python scripts/el_example.py check   data/el_dataset.jsonl --random 3 --status NIL
 ```
 
 - `show` prints a row readably: the mention in `[[brackets]]`, gold, proxy, and the candidate table.
@@ -118,8 +118,8 @@ python el_example.py check   el_dataset.jsonl --random 3 --status NIL
 ### Loading in your own code
 
 ```python
-from el_example import load, correct_qids, search_only
-rows = load("el_dataset.jsonl")
+from scripts.el_example import load, correct_qids, search_only
+rows = load("data/el_dataset.jsonl")
 linked = [r for r in rows if r["status"] == "linked"]
 r = linked[0]
 correct_qids(r)      # {gold qid, pasted qid}: accept either
